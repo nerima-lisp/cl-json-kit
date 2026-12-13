@@ -1,0 +1,86 @@
+#+TITLE: cl-json-kit
+=cl-json-kit= is a *dependency-free JSON reader and writer for Common Lisp*. It provides string and character-stream APIs, explicit object/array mappings, opaque values for JSON =null= and =false=, bounded resource use, and structured diagnostics.
+
+The core reader and writer use portable Common Lisp. On SBCL, =:timeout-seconds= additionally uses =sb-ext:with-timeout=; other implementations accept the option but parse without a wall-clock timeout.
+
+Start with [[file:getting-started.org][Getting Started]], then move on to [[file:guide/reading.org][Reading JSON]] and [[file:guide/writing.org][Writing JSON]] for API details.
+
+* Explore the docs
+- *Get started*: Install with Nix or ASDF and parse a document. [[file:getting-started.org][Getting Started]]
+- *Learn the API*: Reading, writing, conversion helpers, error handling, and limits. [[file:guide/reading.org][Reading JSON]]
+- *Reference*: Every exported symbol, its options, and the RFC 8259 scope. [[file:reference/api.org][API reference]]
+- *Stable API*: Public API guarantees, exclusions, and compatibility reporting. [[file:reference/compatibility.org][Compatibility promise]]
+- *Benchmarks*: Reproducible SBCL harnesses with provenance in the output. [[file:reference/benchmarks.org][Benchmarks]]
+
+* JSON representation
+JSON shape is not inferred from Lisp contents:
+
+- A JSON object is a hash table or an alist, selected with =:object-type=.
+- A JSON array is a vector or a list, selected with =:array-type=.
+- When writing, hash tables are objects and vectors/lists are arrays.
+- An alist becomes an object only after explicit conversion with [[file:guide/conversion.org][=alist->json-object=]].
+
+An array of pairs is not treated as an object. The reader also handles UTF-16 surrogate-pair escapes, rejects unpaired surrogates, reports an error path and source location, and applies configurable bounds to input.
+
+* Behavior summary
+- *Shape selection.* =:object-type= selects hash tables or alists, and =:array-type= selects vectors or lists; the library does not infer intent from a cons list's structure.
+- *Distinct =null= and =false=.* =+json-null+= and =+json-false+= are opaque sentinels, kept distinguishable from Lisp =nil= and from each other.
+- *Unicode handling.* =\uXXXX= escapes decode UTF-16 surrogate pairs into a single non-BMP character (for example, emoji); lone surrogates are rejected.
+- *Default bounds.* Every reader and writer entry point enforces finite [[file:reference/resource-limits.org][size and depth limits]] suited to untrusted input.
+- *Diagnostics.* Failures signal typed conditions carrying [[file:reference/conditions.org][position, line, column, path, and a bounded snippet]].
+- *No runtime dependencies.* The runtime system depends on nothing beyond the Common Lisp standard; only the test system uses =cl-weave=.
+- *RFC 8259 conformance tests.* The [[https://github.com/nst/JSONTestSuite][JSONTestSuite]] parsing corpus is vendored into the test suite: all 95 must-accept cases are accepted, all 188 must-reject cases are rejected, and implementation-defined answers are covered by tests. See [[file:reference/rfc-8259.org][RFC 8259 Scope]].
+- *API stability.* From 1.0.0 on, the exported surface follows [[file:reference/compatibility.org][Semantic Versioning]]. The test suite checks the export list.
+
+* Example
+#+begin_src lisp
+(defparameter *document*
+  (json-kit:parse
+   "{\"name\":\"Ada\",\"active\":false,\"note\":null,\"tags\":[\"a\",\"b\"]}"))
+
+(gethash "name" *document*)                          ; => "Ada", T
+(json-kit:json-false-p (gethash "active" *document*)) ; => T
+(json-kit:json-null-p  (gethash "note"   *document*)) ; => T
+
+(json-kit:parse "[1,2,3]" :array-type :list)         ; => (1 2 3)
+(json-kit:parse "\"\\ud83d\\ude00\"")                ; => "😀"
+
+(let ((table (make-hash-table :test #'equal)))
+  (setf (gethash "name" table) "Ada")
+  (json-kit:stringify table))                        ; => "{\"name\":\"Ada\"}"
+#+end_src
+
+* Lisp ↔ JSON mapping
+| JSON               | Default reader result       | Writer input                        |
+|--------------------+-----------------------------+-------------------------------------|
+| object             | hash table with string keys | hash table with string keys         |
+| array              | vector                      | vector or proper list               |
+| string             | string                      | string                              |
+| integer            | integer                     | integer                             |
+| non-integer number | implementation float        | finite float or exact-decimal ratio |
+| =true=             | =t=                         | =t=                                 |
+| =false=            | =+json-false+=              | =+json-false+=                      |
+| =null=             | =+json-null+=               | =+json-null+=                       |
+
+See [[file:guide/data-model.org][Data Model and Mapping]] for rules including the treatment of =nil=, ratios, and unsupported values.
+
+* Nix workflow
+The [[https://github.com/nerima-lisp/cl-json-kit/blob/main/flake.nix][flake.nix]] at the repository root packages =cl-json-kit= as a Nix flake:
+
+- =nix build= — builds the ASDF system.
+- =nix flake check= — runs the test suite as a reproducible derivation.
+- =nix develop= — a devShell with SBCL and the competitor JSON libraries used by the [[file:reference/benchmarks.org][benchmarks]].
+- =nix build .#docs= — builds this documentation site with orgsite.
+
+* Project
+=cl-json-kit= is part of the [[https://github.com/nerima-lisp][nerima-lisp]] org and follows its shared community health files rather than keeping copies of them here:
+
+- [[https://github.com/nerima-lisp/.github/blob/main/CONTRIBUTING.md][Contributing]]
+- [[https://github.com/nerima-lisp/.github/blob/main/CODE_OF_CONDUCT.md][Code of Conduct]]
+- [[https://github.com/nerima-lisp/.github/blob/main/SECURITY.md][Security policy]]
+- [[https://github.com/nerima-lisp/.github/blob/main/SUPPORT.md][Support]]
+
+The build, test, benchmark, and documentation commands for this repository — and the conventions its code follows — are in [[file:project/development.org][Development]].
+
+* License
+MIT. See [[https://github.com/nerima-lisp/cl-json-kit/blob/main/LICENSE][LICENSE]].

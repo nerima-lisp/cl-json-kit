@@ -1,0 +1,23 @@
+#+TITLE: cl-json-kit
+#+DESCRIPTION: Dependency-free JSON reader and writer for Common Lisp — explicit object/array mappings, opaque null/false sentinels, bounded resource use, and structured diagnostics.
+#+SITE_URL: https://nerima-lisp.github.io/cl-json-kit/
+#+REPO_URL: https://github.com/nerima-lisp/cl-json-kit
+
+- [[file:src/index.org][Home]]
+- [[file:src/getting-started.org][Getting Started]]
+- Guide
+  - [[file:src/guide/data-model.org][Data Model and Mapping]]
+  - [[file:src/guide/reading.org][Reading JSON]]
+  - [[file:src/guide/writing.org][Writing JSON]]
+  - [[file:src/guide/conversion.org][Conversion Helpers]]
+  - [[file:src/guide/recipes.org][Recipes]]
+  - [[file:src/guide/troubleshooting.org][Troubleshooting]]
+- Reference
+  - [[file:src/reference/api.org][API]]
+  - [[file:src/reference/conditions.org][Conditions]]
+  - [[file:src/reference/resource-limits.org][Resource Limits and Security]]
+  - [[file:src/reference/rfc-8259.org][RFC 8259 Scope]]
+  - [[file:src/reference/compatibility.org][Compatibility Promise]]
+  - [[file:src/reference/benchmarks.org][Benchmarks]]
+- Project
+  - [[file:src/project/development.org][Development]]

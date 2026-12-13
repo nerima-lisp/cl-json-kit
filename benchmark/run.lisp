@@ -522,7 +522,7 @@ that forks its own children) cannot stall this script indefinitely."
        (list "hash_benchmark_competitors"
              (source-sha256 root "benchmark/competitors.lisp"))
        (list "hash_benchmark_readme"
-             (source-sha256 root "benchmark/README.md"))
+             (source-sha256 root "benchmark/README.org"))
        (list "hash_flake_nix"
              (source-sha256 root "flake.nix"))
        (list "hash_flake_lock"

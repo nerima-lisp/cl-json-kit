@@ -719,7 +719,7 @@ that forks its own children) cannot stall this script indefinitely."
             "src/conversion.lisp"
             "benchmark/competitors.lisp"
             "benchmark/run.lisp"
-            "benchmark/README.md"
+            "benchmark/README.org"
             "flake.nix"
             "flake.lock"))))
   (defun emit-order-row (order)

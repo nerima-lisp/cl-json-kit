@@ -12,7 +12,7 @@
 
     # The org flake preset. Everything this file used to spell out by hand --
     # the `.asd` version extraction, `forAllSystems`, the treefmt eval wired to
-    # both `formatter` and `checks.formatting`, the mkdocs package plus its
+    # both `formatter` and `checks.formatting`, the docs package plus its
     # check, the run-tests.lisp gate and the `apps.test`/`apps.default` pair --
     # is the single `mkPackageFlake` call below, so none of it can drift from
     # the other 20 repositories.
@@ -22,7 +22,12 @@
     # branch, so an upstream push to main would change this build without
     # warning.
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.5.0";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -42,6 +47,7 @@
       self,
       nixpkgs,
       cl-nix-forge,
+      orgsite,
       cl-weave,
       treefmt-nix,
     }:
@@ -116,16 +122,17 @@
       # separate literals that could.
       timeoutSeconds = 120;
 
-      # docs/mkdocs.yml + docs/src/, built with `--strict` so a broken link or
-      # a page missing from the nav is a build failure. Material for MkDocs
-      # bundles all of its assets, so the build needs no network access inside
-      # the Nix sandbox.
+      # docs/orgsite.org + docs/src/, built by orgsite so a broken link, a
+      # page missing from the nav, or an unsupported heading level is a build
+      # failure. orgsite is pinned to a release tag, so the build needs no
+      # network access inside the Nix sandbox.
       #
       # `checks.docs` comes with it, and is the point: without that gate the
       # docs are only ever built by the publish workflow, which runs after a
       # merge to main -- meaning such a break is discovered as a failed deploy
       # rather than as a failed pull request.
       docs.root = ./docs;
+      docs.orgsite = orgsite;
 
       # ONE treefmt evaluation drives `nix fmt` and the `checks.formatting`
       # gate, so the formatter and CI can never disagree about what
@@ -135,12 +142,12 @@
       # preset's Nix-only default, which is this repo's existing scope and for
       # the same reasons: nixfmt (RFC-style) is a zero-footgun, low-diff
       # formatter, whereas YAML formatters mangle the GitHub Actions `on:` key
-      # and Markdown reformatting would churn the whole docs tree.
+      # and reformatting the documentation would churn the whole docs tree.
       treefmt.evalModule = treefmt-nix.lib.evalModule;
 
       # SBCL with the competitor JSON libraries preloaded, so
       # benchmark/competitors.lisp can compare cl-json-kit against them under
-      # `nix develop` (see benchmark/README.md). `mkShell` puts `packages`
+      # `nix develop` (see benchmark/README.org). `mkShell` puts `packages`
       # ahead of everything from `inputsFrom` on PATH, so this wrapped SBCL
       # wins over the plain one the derivation pulls in, and nixpkgs builds the
       # wrapper with `--prefix CL_SOURCE_REGISTRY`, so its libraries are
@@ -150,7 +157,7 @@
       # dev shell from the CHECK-ENABLED derivation, so `lispCheckDependencies`
       # are already on that shell's registry -- which is what makes `nix
       # develop` followed by `sbcl --script run-tests.lisp`, the loop
-      # docs/src/project/development.md documents, work at all. Repeating cl-weave
+      # docs/src/project/development.org documents, work at all. Repeating cl-weave
       # here would be a second source of truth for it.
       devShellPackages = ctx: [
         (ctx.pkgs.sbcl.withPackages (ps: [
