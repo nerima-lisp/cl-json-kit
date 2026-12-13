@@ -69,7 +69,7 @@ comparison so a failure report identifies which corpus file broke."
 
 ;; +MUST-ACCEPT+, +MUST-REJECT+, and +IMPLEMENTATION-DEFINED+ below are vendored
 ;; verbatim from the JSONTestSuite corpus (see the file header). Several entries
-;; exceed the 100-column guideline (CODING_STANDARD.md) because the width comes
+;; exceed the 100-column guideline (CODING_STANDARD.org) because the width comes
 ;; from the fixture's own JSON content -- e.g. a 500-nested-array string or a
 ;; long numeric literal -- not from unwrapped Lisp structure; wrapping the
 ;; surrounding list would not shorten them. Exempt this table rather than

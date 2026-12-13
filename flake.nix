@@ -24,6 +24,7 @@
     cl-nix-forge = {
       url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
     };
 
     orgsite = {
@@ -59,7 +60,7 @@
       # -- comes from this one list, so leaving aarch64-darwin out takes `nix
       # build` and `nix develop` off the development machine as well. That trade
       # was made on 2026-08-01 and reverted on 2026-08-02; aarch64-darwin carries
-      # no CI gate, which PACKAGE_STANDARD.md's "systems" section accepts
+      # no CI gate, which PACKAGE_STANDARD.org's "systems" section accepts
       # explicitly. aarch64-linux and x86_64-darwin are nobody's verification and
       # are not declared.
       systems = [

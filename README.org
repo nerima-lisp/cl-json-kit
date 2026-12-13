@@ -1,5 +1,5 @@
 #+TITLE: cl-json-kit
-[[https://github.com/nerima-lisp/cl-json-kit/actions/workflows/ci.yml][https://github.com/nerima-lisp/cl-json-kit/actions/workflows/ci.yml/badge.svg]] [[https://github.com/nerima-lisp/cl-json-kit/actions/workflows/docs.yml][https://img.shields.io/badge/docs-orgsite-2952cc]] [[file:LICENSE][https://img.shields.io/badge/license-MIT-blue.svg]]
+[[https://github.com/nerima-lisp/cl-json-kit/actions/workflows/ci.yml][https://github.com/nerima-lisp/cl-json-kit/actions/workflows/ci.yml/badge.svg]] [[https://github.com/nerima-lisp/cl-json-kit/actions/workflows/docs.yml][https://github.com/nerima-lisp/cl-json-kit/actions/workflows/docs.yml/badge.svg]] [[file:LICENSE][https://img.shields.io/badge/license-MIT-blue.svg]]
 
 A dependency-free JSON reader and writer for Common Lisp, with string and character-stream APIs, explicit object/array mappings, opaque values for JSON =null= and =false=, bounded resource use, and structured diagnostics.
 
